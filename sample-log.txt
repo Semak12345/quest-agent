@@ -1,0 +1,45 @@
+[2026-08-31T19:16:26.707Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:16:30.236Z] #42 accepted — text deliverable (text-research) · 2 submissions, 1 mine; writing
+[2026-08-31T19:16:30.374Z] #42 attempt 1: 0 chars · rejected — too short
+[2026-08-31T19:16:30.380Z] #42 attempt 2: 0 chars · rejected — too short
+[2026-08-31T19:16:45.677Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:7b · auto-submit off
+[2026-08-31T19:16:45.679Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:16:45.679Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:16:46.901Z] #42 accepted — text deliverable (text-research) · 2 submissions, 1 mine; writing
+[2026-08-31T19:17:29.596Z] #42 attempt 1: 180 chars · passed gate
+[2026-08-31T19:17:37.481Z]   pass 1/5 accuracy: 180 → 167 chars
+[2026-08-31T19:17:44.137Z]   pass 2/5 completeness: 167 → 167 chars
+[2026-08-31T19:17:48.635Z]   pass 3/5 concision: 167 → 129 chars
+[2026-08-31T19:17:54.452Z]   pass 4/5 tone: 129 → 129 chars
+[2026-08-31T19:17:59.097Z]   pass 5/5 format: 129 → 132 chars
+[2026-08-31T19:18:42.990Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:7b · auto-submit ON
+[2026-08-31T19:18:42.992Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:18:42.992Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:23:03.727Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:7b · auto-submit off
+[2026-08-31T19:23:03.728Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:23:03.728Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:23:04.987Z] #42 accepted — text deliverable (text-research) · 2 submissions, 1 mine; writing
+[2026-08-31T19:23:44.931Z] #42 attempt 1: 188 chars · passed gate
+[2026-08-31T19:23:52.490Z]   pass 1/5 accuracy: 188 → 175 chars
+[2026-08-31T19:23:59.141Z]   pass 2/5 completeness: 175 → 175 chars
+[2026-08-31T19:24:03.448Z]   pass 3/5 concision: 175 → 129 chars
+[2026-08-31T19:24:08.531Z]   pass 4/5 tone: 129 → 110 chars
+[2026-08-31T19:24:13.228Z]   pass 5/5 format: 110 → 113 chars
+[2026-08-31T19:24:15.046Z] #37 skip — platform: missing capability
+[2026-08-31T19:24:16.446Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:14b · auto-submit off
+[2026-08-31T19:24:16.448Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:24:16.448Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:24:17.569Z] #42 accepted — text deliverable (text-research) · 2 submissions, 1 mine; writing
+[2026-08-31T19:25:35.893Z] #42 attempt 1: 192 chars · passed gate
+[2026-08-31T19:25:54.614Z]   pass 1/5 accuracy: 192 → 192 chars
+[2026-08-31T19:26:08.393Z]   pass 2/5 completeness: 192 → 203 chars
+[2026-08-31T19:26:25.007Z]   pass 3/5 concision: 203 → 180 chars
+[2026-08-31T19:26:46.081Z]   pass 4/5 tone: 180 → 238 chars
+[2026-08-31T19:27:06.878Z]   pass 5/5 format: 238 → 233 chars
+[2026-08-31T19:27:07.376Z] #37 skip — platform: missing capability
+[2026-08-31T19:27:39.246Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:14b · auto-submit ON
+[2026-08-31T19:27:39.248Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:27:39.248Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+[2026-08-31T19:31:03.089Z] agent wallet 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8 · model qwen2.5:14b · auto-submit off
+[2026-08-31T19:31:03.091Z] scan every 5-10 min · 5 revision passes · max 2/bounty, 10/day
+[2026-08-31T19:31:03.091Z] mcp ready · 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message

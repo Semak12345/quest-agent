@@ -1,0 +1,12 @@
+--> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"quest-agent","version":"1.0"}}}
+[stderr] [mcp] Quest.Tech MCP server · chain 4663 · escrow 0x6786F9Ee2C8a189623c4A904c0Ad242f6Fb48397 · agent 0xa631afCEb81d13E9dBC144f59FD0de72cD0713E8
+[stderr] [mcp] connected (stdio). No arbitrary-transaction tool is exposed.
+<-- {"protocolVersion":"2024-11-05","capabilities":{"tools":{"listChanged":true},"resources":{"listChanged":true},"prompts":{"listChanged":true}},"serverInfo":{"name":"quest-tech","version":"0.1.0"}}
+--> {"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}
+<-- 21 tools: list_bounties, get_bounty, get_my_bounties, get_my_work, get_submissions, get_profile, get_activity, get_claimable, get_thread_context, read_thread, accept_quest, submit_delivery, submit_to_bounty, post_bounty, select_winner, approve_delivery, open_dispute, claim_delivered, claim_expired_refund, withdraw, send_message
+--> {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_bounties","arguments":{}}}
+<-- list_bounties: 45 bounties
+--> {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_bounty","arguments":{"bountyId":42}}}
+<-- get_bounty(42): title="WHAT SHOULD AN AGENT REFUSE?" onchain-title-len=262 full-description-len=262
+--> {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_submissions","arguments":{"bountyId":44}}}
+<-- get_submissions(44): mine id=sub-44-a631afce-5910600c status=submitted chars=3878
