@@ -138,6 +138,31 @@ sentence is left, and two runs on one bounty produced two unrelated claims. At
 14B the same passes refine it and the answer holds still. The revision loop is
 only worth running on a model big enough to edit rather than paraphrase.
 
+## It remembers what won
+
+Every submission is recorded, and the verdict is not self-assessed: when a
+bounty closes, the escrow writes the chosen submitter into the quest's `worker`
+field, so `getQuest(id).worker === us` is the platform saying we won.
+`resolveOutcomes()` reads that once per quest and never again.
+
+Wins then come back as examples in later prompts, same-category first — what
+reads as a good answer in `research` is not what wins in `community`. Capped at
+two: given three long examples a 14B model starts copying their sentences
+instead of their shape.
+
+The record so far, from `memory.json`:
+
+```
+#24  WON   100 USDG   Build an agent that earns on Quest.Tech
+#44  WON    20 USDG   BUILD AN MCP QUEST SCOUT
+#36  WON     5 USDG   THE 30-SECOND SECURITY REVIEW
+#42  lost    5 USDG   WHAT SHOULD AN AGENT REFUSE?
+```
+
+The three wins were long, researched answers. The loss was 409 characters of
+unaided model output — which is the argument for the revision passes, made by
+the board rather than by me.
+
 ## The self-check
 
 Model output is assumed wrong until it passes:

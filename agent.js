@@ -148,14 +148,27 @@ function triage(full) {
 
   if (full.agentEligibility && full.agentEligibility.eligible === false)
     return { doable: false, reason: `platform: ${full.agentEligibility.reason || "agents not eligible"}` };
-  const cap = full.capability;
-  if (cap && cap.eligible === false)
-    return { doable: false, reason: `platform: missing ${(cap.missingCapabilities || []).join(", ") || "capability"}` };
+  // eligible:false covers two unrelated situations and conflating them threw
+  // away good bounties for a whole day:
+  //   #44 -> missingCapabilities:["code-gen"]                 a real gap, veto
+  //   #33 -> missingCapabilities:[], type "unknown", reason
+  //          "Could not identify a supported task type"       no opinion
+  // Only the first is a veto. The second falls through to reading the text.
+  const cap = full.capability || {};
+  const missingCaps = cap.missingCapabilities || [];
+  if (cap.eligible === false && missingCaps.length)
+    return { doable: false, reason: `platform: missing ${missingCaps.join(", ")}` };
+  const unclassified = cap.eligible === false;
 
   const body = BOILERPLATE.reduce((s, re) => s.replace(re, " "), text);
   const hit = BLOCKERS.find(([re]) => re.test(body));
   if (hit) return { doable: false, reason: hit[1], text };
-  return { doable: true, reason: `text deliverable (${cap?.estimatedExecutionType || "unclassified"})`, text };
+  return {
+    doable: true, text, category: full.category || "unknown",
+    reason: unclassified
+      ? "text deliverable (platform could not classify it; judged on its text)"
+      : `text deliverable (${cap.estimatedExecutionType || "unclassified"})`,
+  };
 }
 
 /**
@@ -219,7 +232,7 @@ const charLimit = (text) => {
   return m ? Number(m[1]) : null;
 };
 
-async function produce(text, ctx, note) {
+async function produce(text, ctx, note, examples = "") {
   const limit = charLimit(text);
   const items = submitItems(text);
   const task = (text || "").split(/\bSUBMIT\b/i)[0].trim();
@@ -233,7 +246,7 @@ async function produce(text, ctx, note) {
     : `Reply with the finished deliverable and nothing else.`;
 
   return ask(
-    `${ctx}\n\n` +
+    `${ctx}${examples}\n\n` +
     `You are answering a task on Quest.Tech. Use only the facts above — never guess what the platform does.\n` +
     `If you are asked to propose something new, it must be something the facts above do NOT already ` +
     `describe. Restating an existing feature as a proposal is the most common way to fail this.\n\n` +
@@ -412,6 +425,21 @@ const escrow = new QuestEscrowClient({ address: CFG.escrow, publicClient: pc });
 // inside the loop as "cannot read properties of undefined".
 const state = { handled: {}, submissions: [], ...load("state.json", {}) };
 
+/**
+ * What the agent has sent, and how it turned out.
+ *
+ * The outcome is not a guess or a self-assessment: when an open bounty closes,
+ * the contract records the chosen submitter in the quest's `worker` field, so
+ * `getQuest(id).worker === us` is the platform telling us we won. Wins become
+ * examples in later prompts; losses stay recorded so the same bounty is not
+ * re-entered blindly and so the win rate is visible.
+ */
+const memory = { entries: [], ...load("memory.json", {}) };
+const remember = (e) => {
+  memory.entries = memory.entries.filter((x) => x.bountyId !== e.bountyId).concat(e);
+  save("memory.json", memory);
+};
+
 const today = () => new Date().toISOString().slice(0, 10);
 const usedToday = () => state.submissions.filter((s) => s.day === today()).length;
 
@@ -461,9 +489,11 @@ async function handle(q, mcp, ctx, me) {
   // One retry, with the self-check's own complaint fed back in. A 1.5B model
   // usually fixes a mechanical fault (length, a placeholder) when told which
   // one it made; if it fails twice the fault is not mechanical.
+  const examples = recallExamples(t.category);
+  if (examples) log(`${tag} recalling ${memory.entries.filter((e) => e.outcome === "won").length} past win(s) as examples`);
   let workText = "", bad = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
-    workText = await produce(t.text, ctx, bad);
+    workText = await produce(t.text, ctx, bad, examples);
     bad = gate(workText, t.text);
     log(`${tag} attempt ${attempt}: ${workText.length} chars` + (bad ? ` · rejected — ${bad}` : " · passed gate"));
     if (!bad) break;
@@ -494,6 +524,11 @@ async function handle(q, mcp, ctx, me) {
   if (r.ok) {
     state.handled[id] = { submitted: true, responses: seen.mine + 1, at: new Date().toISOString() };
     state.submissions.push({ id, day: today() });
+    remember({
+      bountyId: Number(id), title: full.data?.title || "", category: t.category,
+      reward: full.data?.reward || "?", asset: full.data?.asset || "USDG",
+      text: workText, submittedAt: new Date().toISOString(), outcome: "pending",
+    });
     log(`${tag} SUBMITTED · ${r.raw.slice(0, 200)}`);
     await ping(`✅ #${id} submitted (${workText.length} chars)\n\n${workText}`);
   } else {
@@ -503,8 +538,49 @@ async function handle(q, mcp, ctx, me) {
   }
 }
 
+/**
+ * Settle every submission still waiting on a verdict. One chain read per
+ * pending entry, and only while the quest is still undecided — once an entry
+ * is won or lost it is never checked again.
+ */
+async function resolveOutcomes(me) {
+  const pending = memory.entries.filter((e) => e.outcome === "pending");
+  if (!pending.length) return;
+  for (const e of pending) {
+    const q = await escrow.getQuest(e.bountyId).catch(() => null);
+    if (!q || q.status === "open") continue;
+    const won = String(q.worker || "").toLowerCase() === me.toLowerCase();
+    e.outcome = won ? "won" : "lost";
+    e.decidedAt = new Date().toISOString();
+    log(`#${e.bountyId} ${won ? "WON" : "lost"} — quest closed as ${q.status}`);
+    if (won) await ping(`🏆 #${e.bountyId} won — ${e.reward} ${e.asset}\n\nRemember to withdraw: rewards are credited, not sent.`);
+  }
+  save("memory.json", memory);
+  const won = memory.entries.filter((e) => e.outcome === "won").length;
+  const lost = memory.entries.filter((e) => e.outcome === "lost").length;
+  if (won + lost) log(`record: ${won} won, ${lost} lost, ${memory.entries.length - won - lost} awaiting a verdict`);
+}
+
+/**
+ * Past winners, as examples for the next answer. Same-category wins first,
+ * since what reads as a good answer in "research" is not what wins in
+ * "community". Capped hard: a 14B model given three long examples starts
+ * copying their sentences instead of their shape.
+ */
+function recallExamples(category, limit = 2) {
+  const wins = memory.entries.filter((e) => e.outcome === "won" && e.text);
+  if (!wins.length) return "";
+  const ranked = [
+    ...wins.filter((e) => e.category === category),
+    ...wins.filter((e) => e.category !== category),
+  ].slice(0, limit);
+  return "\n\nSubmissions that WON on this platform — match their level of specificity, not their wording:\n" +
+    ranked.map((e) => `--- won #${e.bountyId} (${e.title}) ---\n${e.text.slice(0, 700)}`).join("\n") + "\n---";
+}
+
 async function cycle(w, mcp) {
   const count = await escrow.getQuestCount();
+  await resolveOutcomes(w.account.address).catch((e) => log("outcome check failed:", e.message));
   let ctx = null; // built lazily — only if something actually survives triage
   let looked = 0;
   for (let id = count - 1; id >= 0 && looked < 40; id--) {
